@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IDDL 2027" />
+  <title>IDDL Производство 2027</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    .container { max-width: 680px; width: 100%; margin: 0 auto; padding: 16px; flex: 1; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    .header h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--card-light); color: var(--muted); border: 1px solid var(--border); }
+    .badge.ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .badge.warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .title { font-size: 18px; font-weight: 700; margin: 0 0 12px; }
+    .subtitle { font-size: 13px; color: var(--muted); margin: -6px 0 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+    input, select, textarea {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 15px; outline: none; margin-bottom: 14px;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 10px; font-size: 15px;
+      font-weight: 600; cursor: pointer; background: var(--primary); color: #fff; transition: 0.15s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: var(--card-light); border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { background: #334155; }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .dept-btn {
+      padding: 18px 10px; border-radius: 12px; border: 2px solid var(--border); background: var(--card-light);
+      color: var(--text); font-weight: 700; font-size: 15px; cursor: pointer; text-align: center;
+    }
+    .dept-btn.active { border-color: var(--primary); background: rgba(59, 130, 246, 0.2); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; }
+    .tab {
+      padding: 9px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .hidden { display: none !important; }
+    .step-bar { display: flex; gap: 4px; margin-bottom: 14px; }
+    .step-dot { flex: 1; height: 5px; border-radius: 99px; background: var(--border); }
+    .step-dot.done { background: var(--success); }
+    .step-dot.curr { background: var(--primary); }
+    .summary-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .summary-row span:first-child { color: var(--muted); }
+    .summary-row span:last-child { font-weight: 600; text-align: right; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid var(--primary); color: #fff;
+      padding: 12px 18px; border-radius: 12px; font-size: 14px; z-index: 99;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-width: 92%; text-align: center;
+    }
+    .client-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
+    .quick-role { display: flex; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>IDDL • Производство 2027</h1>
+    <div id="userHeaderInfo" style="font-size:11px; color:var(--muted);">Не авторизован</div>
+  </div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <span id="connBadge" class="badge warn">Не подключено</span>
+    <button id="logoutBtn" class="btn btn-secondary btn-sm hidden" onclick="logout()">Выйти</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ЭКРАН ВХОДА -->
+  <div id="loginScreen" class="card">
+    <h2 class="title">Вход в систему IDDL</h2>
+    <p class="subtitle">Индивидуальный вход сотрудников Milling Center (Frezer / LSP / 3D-Print)</p>
+    <label>Логин</label>
+    <input id="loginInput" type="text" placeholder="Например: travkina_mc или admin_iddl" autocomplete="username" />
+    <label>Пароль</label>
+    <input id="passInput" type="password" placeholder="Введите пароль" autocomplete="current-password" />
+    <button class="btn" onclick="handleLogin()">Войти</button>
+
+    <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Быстрый вход для теста:</div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="quickLogin('admin_iddl', 'iddl2027')">Руководитель (admin_iddl)</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickLogin('travkina_mc', '1001')">Травкина (travkina_mc)</button>
+      </div>
+      <div class="grid-3">
+        <button class="btn btn-secondary btn-sm" onclick="quickLogin('rashidov_mc', '1002')">Рашидов</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickLogin('lebedeva_mc', '1003')">Лебедева</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickLogin('gerey_mc', '1004')">Герей</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- РАБОЧАЯ ЗОНА -->
+  <div id="appScreen" class="hidden">
+    <div class="tabs" id="navTabs">
+      <button class="tab active" data-tab="entryTab" onclick="switchTab('entryTab')">Ввод наряда</button>
+      <button class="tab admin-only hidden" data-tab="compTab" onclick="switchTab('compTab')">Возмещение</button>
+      <button class="tab admin-only hidden" data-tab="clientsTab" onclick="switchTab('clientsTab')">Заказчики</button>
+      <button class="tab admin-only hidden" data-tab="usersTab" onclick="switchTab('usersTab')">Доступы операторов</button>
+      <button class="tab admin-only hidden" data-tab="settingsTab" onclick="switchTab('settingsTab')">Интеграция (Apps Script)</button>
+    </div>
+
+    <!-- ВКЛАДКА 1: ПОШАГОВЫЙ ВВОД НАРЯДА -->
+    <div id="entryTab" class="card">
+      <div class="step-bar" id="stepBar"></div>
+      <div id="wizardContainer"></div>
+    </div>
+
+    <!-- ВКЛАДКА 2: ВОЗМЕЩЕНИЕ (ТОЛЬКО РУКОВОДИТЕЛЬ) -->
+    <div id="compTab" class="card hidden">
+      <h2 class="title">Журнал возмещения переделок</h2>
+      <p class="subtitle">Прямая запись в лист «Возмещение» (строка 8+)</p>
+      <div class="grid-2">
+        <div>
+          <label>Направление</label>
+          <select id="cDept">
+            <option value="Frezer">Frezer</option>
+            <option value="LSP">LSP</option>
+            <option value="3D-Print">3D-Print</option>
+          </select>
+        </div>
+        <div>
+          <label>Номер наряда</label>
+          <input id="cOrder" type="text" placeholder="Например: 4512" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Дата</label>
+          <input id="cDate" type="date" />
+        </div>
+        <div>
+          <label>Заказчик</label>
+          <select id="cClient"></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Оператор</label>
+          <select id="cOperator"></select>
+        </div>
+        <div>
+          <label>Конструкция</label>
+          <input id="cConstruct" type="text" placeholder="Коронка / Мост / Модель..." />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Количество единиц</label>
+          <input id="cUnits" type="number" min="1" value="1" />
+        </div>
+        <div>
+          <label>Ответственный отдел</label>
+          <select id="cRespDept"></select>
+        </div>
+      </div>
+      <label>Причина переделки</label>
+      <input id="cReason" type="text" placeholder="Укажите причину" />
+      <div class="grid-2">
+        <div>
+          <label>Кто возмещает</label>
+          <select id="cWho">
+            <option value="Сотрудник">Сотрудник</option>
+            <option value="Компания">Компания</option>
+            <option value="Заказчик">Заказчик</option>
+          </select>
+        </div>
+        <div>
+          <label>Сумма возмещения (₽)</label>
+          <input id="cSum" type="number" min="0" value="0" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>ФИО / Комментарий</label>
+          <input id="cComment" type="text" placeholder="ФИО виновного / комментарий" />
+        </div>
+        <div>
+          <label>Статус возмещения</label>
+          <select id="cStatus">
+            <option value="На обсуждении">На обсуждении</option>
+            <option value="В процессе">В процессе</option>
+            <option value="Возмещено">Возмещено</option>
+            <option value="Списано на компанию">Списано на компанию</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="submitCompensation()">Записать в лист «Возмещение»</button>
+    </div>
+
+    <!-- ВКЛАДКА 3: ЗАКАЗЧИКИ (ТОЛЬКО РУКОВОДИТЕЛЬ) -->
+    <div id="clientsTab" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 class="title" style="margin:0;">Справочник «Заказчики»</h2>
+        <button class="btn btn-secondary btn-sm" onclick="syncFromSheet()">Обновить из таблицы</button>
+      </div>
+      <p class="subtitle">Синхронизируется с листом «Заказчики» в Google Таблице</p>
+      <div class="grid-2">
+        <div>
+          <label>ФИО заказчика</label>
+          <input id="newClientName" type="text" placeholder="Иванов Иван" />
+        </div>
+        <div>
+          <label>Категория</label>
+          <select id="newClientCat">
+            <option value="Фрезерный Центр">Фрезерный Центр</option>
+            <option value="Клиника">Клиника</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" style="margin-bottom:16px;" onclick="addClient()">Добавить заказчика в таблицу</button>
+      <div id="clientsList"></div>
+    </div>
+
+    <!-- ВКЛАДКА 3B: ДОСТУПЫ ОПЕРАТОРОВ (ТОЛЬКО РУКОВОДИТЕЛЬ) -->
+    <div id="usersTab" class="card hidden">
+      <h2 class="title">Логины и пароли операторов Milling Center</h2>
+      <p class="subtitle">Каждый оператор входит под своим логином и паролем; при входе автоматически подставляется его ФИО</p>
+      <div class="grid-3">
+        <div>
+          <label>ФИО сотрудника</label>
+          <input id="uFullName" type="text" placeholder="Фамилия Имя" />
+        </div>
+        <div>
+          <label>Логин</label>
+          <input id="uLogin" type="text" placeholder="например: ivanov_mc" />
+        </div>
+        <div>
+          <label>Пароль</label>
+          <input id="uPass" type="text" placeholder="например: 1005" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <button class="btn btn-success" onclick="saveOperatorAccount()">Сохранить / создать доступ</button>
+        <button class="btn btn-secondary" onclick="resetDefaultAccounts()">Сбросить к стандартным</button>
+      </div>
+      <div id="usersList"></div>
+    </div>
+
+    <!-- ВКЛАДКА 4: ИНТЕГРАЦИЯ APPS SCRIPT -->
+    <div id="settingsTab" class="card hidden">
+      <h2 class="title">Подключение к Google Таблице</h2>
+      <p class="subtitle">Вставьте URL развёрнутого веб-приложения Apps Script (вида https://script.google.com/macros/s/.../exec)</p>
+      <label>URL Веб-приложения (Apps Script)</label>
+      <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="grid-2">
+        <button class="btn btn-success" onclick="saveScriptUrl()">Сохранить и обновить справочники</button>
+        <button class="btn btn-secondary" onclick="testConnection()">Проверка связи</button>
+      </div>
+      <div id="connDetails" style="margin-top:12px; font-size:13px; color:var(--muted);"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const DEFAULT_USERS = {
+  'admin_iddl': {
+    pass: 'iddl2027',
+    role: 'admin',
+    operatorName: '',
+    label: 'Руководитель / Админ (admin_iddl)'
+  },
+  'travkina_mc': {
+    pass: '1001',
+    role: 'operator',
+    operatorName: 'Травкина Дарья',
+    label: 'Milling Center (Frezer / LSP / 3D-Print) • Травкина Дарья'
+  },
+  'rashidov_mc': {
+    pass: '1002',
+    role: 'operator',
+    operatorName: 'Рашидов Рустам',
+    label: 'Milling Center (Frezer / LSP / 3D-Print) • Рашидов Рустам'
+  },
+  'lebedeva_mc': {
+    pass: '1003',
+    role: 'operator',
+    operatorName: 'Лебедева Мария',
+    label: 'Milling Center (Frezer / LSP / 3D-Print) • Лебедева Мария'
+  },
+  'gerey_mc': {
+    pass: '1004',
+    role: 'operator',
+    operatorName: 'Герей',
+    label: 'Milling Center (Frezer / LSP / 3D-Print) • Герей'
+  },
+  'operator_mc_iddl': {
+    pass: 'iddl2027',
+    role: 'operator',
+    operatorName: '',
+    label: 'Milling Center (Frezer / LSP / 3D-Print) • Общий вход'
+  }
+};
+
+let USERS = JSON.parse(localStorage.getItem('iddl_users_v6') || 'null') || { ...DEFAULT_USERS };
+
+let OPERATORS_LIST = JSON.parse(localStorage.getItem('iddl_operators') || 'null') || [
+  'Травкина Дарья',
+  'Рашидов Рустам',
+  'Лебедева Мария',
+  'Герей'
+];
+
+const RESPONSIBLE_DEPTS = [
+  'Администратор', 'Курьер', 'Гипсовщик', 'CAD (Сканирование)', 'CAD',
+  'CAM (Frezer)', 'CAM (LSP)', 'CAM (3D-Print)', 'Каркасист',
+  'Каркасист (ORTHO)', 'Каркасист (Керамичка)', 'Керамисты', 'Заказчик'
+];
+
+const DEPT_CONFIG = {
+  'Frezer': {
+    constructs: [
+      'FREZ: Ответка на балку',
+      'FREZ: Балка',
+      'FREZ: Коронка',
+      'FREZ: Вкладка',
+      'FREZ: Мост',
+      'FREZ: Абатмент',
+      'FREZ: Бюгель',
+      'FREZ: Сплинт',
+      'FREZ: Другое',
+      'FREZ: Дуги',
+      'FREZ: Капа'
+    ],
+    materials: [
+      'Ti',
+      'ZrO2',
+      'PmmA',
+      'CoCr',
+      'E-Max',
+      'Wax',
+      'Pre-milled Ti',
+      'PmmA Clear'
+    ],
+    machines: [
+      'CORiTEC 350i',
+      'RHINO B52',
+      'CORiTEC 150i dry',
+      'RHINO A52DW',
+      'BAOT 1',
+      'BAOT 2',
+      'CORiTEC 150i pro'
+    ],
+    sizes: [
+      '12',
+      '14',
+      '16',
+      '18',
+      '20',
+      '22',
+      '25',
+      '30',
+      'E-max',
+      'Ti-Premilled'
+    ],
+    colors: [
+      'A1', 'A2', 'A3', 'A3.5', 'A4',
+      'B1', 'B2', 'B3', 'B4',
+      'C1', 'C2', 'C3', 'C4',
+      'D2', 'D3', 'D4',
+      'BL1', 'BL2', 'BL3', 'BL4',
+      'Clear', 'HS', 'ST', 'Ti'
+    ],
+    manufacturers: [
+      'Miisen ZrO2',
+      'Miiyen PMMA',
+      'Upcera ZrO2',
+      'Upcera E-max',
+      'Bloomden ZrO2',
+      'Bloomden PMMA',
+      'KingCH ZrO2',
+      'Millz ZrO2',
+      'Millz Clear',
+      'BAOT PMMA',
+      'BAOT E-max',
+      'Vsmile E-max',
+      'Dentitude E-max',
+      'GlassCeramic E-max',
+      'Yamahachi Clear',
+      'Yamahachi PMMA',
+      'Ti-Premill',
+      'Ti Disk'
+    ],
+    hasCode: true,
+    hasMaterial: true,
+    hasMachine: true,
+    hasSize: true,
+    hasColor: true,
+    hasManuf: true
+  },
+  'LSP': {
+    constructs: [
+      'LSP: Дуга',
+      'LSP: Аппарат',
+      'LSP: Нёбный бюгель',
+      'LSP: Каркас',
+      'LSP: Бюгель',
+      'LSP: Хир. шаблон',
+      'LSP: Вкладка',
+      'LSP: Кольцо ортодон.',
+      'LSP: Абатмент',
+      'LSP: Армировка',
+      'LSP: Ретейнер',
+      'LSP: Балка'
+    ],
+    hasCode: false,
+    hasMaterial: false,
+    hasMachine: false,
+    hasSize: false,
+    hasColor: false,
+    hasManuf: false
+  },
+  '3D-Print': {
+    constructs: [
+      '3D-Print: Модель',
+      '3D-Print: Модель-антагонист',
+      '3D-Print: Штампик',
+      '3D-Print: Хир.шаб.',
+      '3D-Print: Коронка',
+      '3D-Print: Прототип',
+      '3D-Print: Десна',
+      '3D-Print: Ложка'
+    ],
+    machines: [
+      'ASIGA',
+      'ELEGOO'
+    ],
+    colors: [
+      'Yellow Clear',
+      'Peach',
+      'Black',
+      'White',
+      'Grey',
+      'Pink'
+    ],
+    manufacturers: [
+      'YELLOW CLEAR PRO',
+      'D01S',
+      'F80',
+      'DENTAL PINK',
+      'DENTAL SAND A1-A2',
+      'UNIFORM BROWN'
+    ],
+    hasCode: false,
+    hasMaterial: false,
+    hasMachine: true,
+    hasSize: false,
+    hasColor: true,
+    hasManuf: true
+  }
+};
+
+let currentUser = null;
+let scriptUrl = localStorage.getItem('iddl_script_url') || '';
+let clients = JSON.parse(localStorage.getItem('iddl_clients') || 'null') || [
+  { name: 'Воловиков Олег', category: 'Фрезерный Центр' },
+  { name: 'Марангоз Николай', category: 'Фрезерный Центр' },
+  { name: 'Восканян Арсен', category: 'Фрезерный Центр' },
+  { name: 'Андронов Богдан', category: 'Фрезерный Центр' },
+  { name: 'Шириязданова Софья', category: 'Фрезерный Центр' },
+  { name: 'Тышкевич Наталья', category: 'Клиника' }
+];
+
+let wizard = {
+  step: 0,
+  dept: 'Frezer',
+  orderNum: '',
+  operatorName: '',
+  date: new Date().toISOString().slice(0, 10),
+  client: '',
+  category: '',
+  construct: '',
+  material: '',
+  machine: '',
+  size: '',
+  color: '',
+  units: 1,
+  code4: '',
+  manufacturer: '',
+  isRemake: 'Нет',
+  respDept: '',
+  reason: ''
+};
+
+function showToast(msg, ms = 3200) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
+}
+
+function updateConnBadge() {
+  const b = document.getElementById('connBadge');
+  if (scriptUrl && scriptUrl.includes('/exec')) {
+    b.textContent = 'Таблица подключена';
+    b.className = 'badge ok';
+  } else {
+    b.textContent = 'Локальный режим';
+    b.className = 'badge warn';
+  }
+}
+
+function quickLogin(u, p) {
+  document.getElementById('loginInput').value = u;
+  document.getElementById('passInput').value = p;
+  handleLogin();
+}
+
+function handleLogin() {
+  const rawLogin = document.getElementById('loginInput').value.trim().toLowerCase();
+  const pass = document.getElementById('passInput').value.trim();
+  const found = USERS[rawLogin];
+  if (!found || found.pass !== pass) {
+    showToast('Неверный логин или пароль');
+    return;
+  }
+  currentUser = { login: rawLogin, ...found };
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('logoutBtn').classList.remove('hidden');
+  document.getElementById('userHeaderInfo').textContent = found.label;
+
+  document.querySelectorAll('.admin-only').forEach(el => {
+    if (found.role === 'admin') el.classList.remove('hidden');
+    else el.classList.add('hidden');
+  });
+
+  document.getElementById('scriptUrlInput').value = scriptUrl;
+  document.getElementById('cDate').value = new Date().toISOString().slice(0, 10);
+  fillStaticSelects();
+  renderClientsList();
+  renderUsersList();
+  resetWizard();
+
+  if (scriptUrl) {
+    syncFromSheet(true);
+  }
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('logoutBtn').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('userHeaderInfo').textContent = 'Не авторизован';
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+  ['entryTab', 'compTab', 'clientsTab', 'usersTab', 'settingsTab'].forEach(id => {
+    document.getElementById(id).classList.toggle('hidden', id !== tabId);
+  });
+}
+
+function fillStaticSelects() {
+  const respSel = document.getElementById('cRespDept');
+  respSel.innerHTML = RESPONSIBLE_DEPTS.map(d => `<option value="${d}">${d}</option>`).join('');
+  const opSel = document.getElementById('cOperator');
+  opSel.innerHTML = OPERATORS_LIST.map(op => `<option value="${op}">${op}</option>`).join('');
+  updateClientDropdowns();
+}
+
+function updateClientDropdowns() {
+  const cSel = document.getElementById('cClient');
+  cSel.innerHTML = clients.map(c => `<option value="${c.name}">${c.name} (${c.category})</option>`).join('');
+}
+
+function resetWizard() {
+  const lockedOp = (currentUser && currentUser.role === 'operator' && currentUser.operatorName)
+    ? currentUser.operatorName
+    : (wizard.operatorName || OPERATORS_LIST[0]);
+  if (lockedOp && !OPERATORS_LIST.includes(lockedOp)) {
+    OPERATORS_LIST.push(lockedOp);
+    localStorage.setItem('iddl_operators', JSON.stringify(OPERATORS_LIST));
+  }
+  wizard = {
+    step: 0,
+    dept: wizard.dept || 'Frezer',
+    orderNum: '',
+    operatorName: lockedOp,
+    date: new Date().toISOString().slice(0, 10),
+    client: clients[0] ? clients[0].name : '',
+    category: clients[0] ? clients[0].category : '',
+    construct: '',
+    material: '',
+    machine: '',
+    size: '',
+    color: '',
+    units: 1,
+    code4: '',
+    manufacturer: '',
+    isRemake: 'Нет',
+    respDept: RESPONSIBLE_DEPTS[0],
+    reason: ''
+  };
+  renderWizard();
+}
+
+function renderWizard() {
+  const totalSteps = 5;
+  const bar = document.getElementById('stepBar');
+  bar.innerHTML = '';
+  for (let i = 0; i < totalSteps; i++) {
+    const d = document.createElement('div');
+    d.className = 'step-dot ' + (i < wizard.step ? 'done' : (i === wizard.step ? 'curr' : ''));
+    bar.appendChild(d);
+  }
+
+  const box = document.getElementById('wizardContainer');
+  const cfg = DEPT_CONFIG[wizard.dept];
+
+  if (wizard.step === 0) {
+    box.innerHTML = `
+      <h2 class="title">Шаг 1 из 5 • Направление и наряд</h2>
+      <label>Производственный участок</label>
+      <div class="grid-3" style="margin-bottom:14px;">
+        ${['Frezer', 'LSP', '3D-Print'].map(d => `
+          <button type="button" class="dept-btn ${wizard.dept === d ? 'active' : ''}" onclick="selectDept('${d}')">${d}</button>
+        `).join('')}
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Номер наряда *</label>
+          <input id="wOrder" type="text" value="${wizard.orderNum}" placeholder="Например: 1045" />
+        </div>
+        <div>
+          <label>Дата *</label>
+          <input id="wDate" type="date" value="${wizard.date}" />
+        </div>
+      </div>
+      <label>Оператор (Milling Center: Frezer / LSP / 3D-Print) *</label>
+      ${(currentUser && currentUser.role === 'operator' && currentUser.operatorName)
+        ? `<input id="wOperator" type="text" value="${currentUser.operatorName}" readonly style="opacity:0.9;" />`
+        : `<select id="wOperator">
+            ${OPERATORS_LIST.map(op => `<option value="${op}" ${wizard.operatorName === op ? 'selected' : ''}>${op}</option>`).join('')}
+          </select>
+          <div style="display:flex; gap:8px; margin-top:-6px; margin-bottom:14px;">
+            <input id="quickNewOp" type="text" placeholder="Новый сотрудник (Фамилия Имя)" style="margin-bottom:0; flex:1; padding:9px 11px; font-size:13px;" />
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addOperatorInline()">+ Добавить</button>
+          </div>`
+      }
+      <button class="btn" onclick="nextFromStep0()">Далее →</button>
+    `;
+  } else if (wizard.step === 1) {
+    box.innerHTML = `
+      <h2 class="title">Шаг 2 из 5 • Заказчик и конструкция</h2>
+      <label>Заказчик *</label>
+      <select id="wClient" onchange="onWizardClientChange()">
+        ${clients.map(c => `<option value="${c.name}" ${wizard.client === c.name ? 'selected' : ''}>${c.name}</option>`).join('')}
+      </select>
+      <label>Категория (автоматически)</label>
+      <input id="wCat" type="text" value="${wizard.category}" readonly style="opacity:0.8;" />
+      <label>Конструкция (${wizard.dept}) *</label>
+      <select id="wConstruct">
+        ${cfg.constructs.map(c => `<option value="${c}" ${wizard.construct === c ? 'selected' : ''}>${c}</option>`).join('')}
+      </select>
+      <label>Количество единиц *</label>
+      <input id="wUnits" type="number" min="1" value="${wizard.units}" />
+      <div class="grid-2">
+        <button class="btn btn-secondary" onclick="wizard.step=0; renderWizard();">← Назад</button>
+        <button class="btn" onclick="nextFromStep1()">Далее →</button>
+      </div>
+    `;
+  } else if (wizard.step === 2) {
+    if (wizard.dept === 'LSP') {
+      wizard.step = 3;
+      renderWizard();
+      return;
+    }
+    let html = `<h2 class="title">Шаг 3 из 5 • Параметры (${wizard.dept})</h2>`;
+    if (cfg.hasMaterial) {
+      html += `<label>Материал</label><select id="wMat">${cfg.materials.map(m => `<option value="${m}" ${wizard.material === m ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
+    }
+    if (cfg.hasMachine) {
+      html += `<label>Оборудование</label><select id="wMach">${cfg.machines.map(m => `<option value="${m}" ${wizard.machine === m ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
+    }
+    if (cfg.hasSize) {
+      html += `<label>Размер</label><select id="wSize">${cfg.sizes.map(s => `<option value="${s}" ${wizard.size === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`;
+    }
+    if (cfg.hasColor) {
+      html += `<label>Цвет</label><select id="wColor">${cfg.colors.map(c => `<option value="${c}" ${wizard.color === c ? 'selected' : ''}>${c}</option>`).join('')}</select>`;
+    }
+    if (cfg.hasManuf) {
+      html += `<label>Производитель</label><select id="wManuf">${cfg.manufacturers.map(m => `<option value="${m}" ${wizard.manufacturer === m ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
+    }
+    if (cfg.hasCode) {
+      html += `<label>Код (4 цифры, только Frezer)</label><input id="wCode4" type="text" maxlength="4" value="${wizard.code4}" placeholder="Например: 0421" />`;
+    }
+    html += `
+      <div class="grid-2">
+        <button class="btn btn-secondary" onclick="wizard.step=1; renderWizard();">← Назад</button>
+        <button class="btn" onclick="nextFromStep2()">Далее →</button>
+      </div>`;
+    box.innerHTML = html;
+  } else if (wizard.step === 3) {
+    const backStep = wizard.dept === 'LSP' ? 1 : 2;
+    box.innerHTML = `
+      <h2 class="title">Шаг 4 из 5 • Статус переделки</h2>
+      <label>Это переделка?</label>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <button type="button" class="dept-btn ${wizard.isRemake === 'Нет' ? 'active' : ''}" onclick="wizard.isRemake='Нет'; renderWizard();">Нет (первичный)</button>
+        <button type="button" class="dept-btn ${wizard.isRemake === 'Да' ? 'active' : ''}" onclick="wizard.isRemake='Да'; renderWizard();">Да (переделка)</button>
+      </div>
+      <div id="remakeBlock" class="${wizard.isRemake === 'Да' ? '' : 'hidden'}">
+        <label>Ответственный отдел *</label>
+        <select id="wRespDept">
+          ${RESPONSIBLE_DEPTS.map(d => `<option value="${d}" ${wizard.respDept === d ? 'selected' : ''}>${d}</option>`).join('')}
+        </select>
+        <label>Причина переделки *</label>
+        <input id="wReason" type="text" value="${wizard.reason}" placeholder="Опишите причину брака / переделки" />
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-secondary" onclick="wizard.step=${backStep}; renderWizard();">← Назад</button>
+        <button class="btn" onclick="nextFromStep3()">Проверить →</button>
+      </div>
+    `;
+  } else if (wizard.step === 4) {
+    box.innerHTML = `
+      <h2 class="title">Шаг 5 из 5 • Проверка перед отправкой</h2>
+      <div class="summary-row"><span>Лист таблицы:</span><span>${wizard.dept}</span></div>
+      <div class="summary-row"><span>Наряд / Дата:</span><span>№ ${wizard.orderNum} от ${wizard.date}</span></div>
+      <div class="summary-row"><span>Оператор:</span><span>${wizard.operatorName}</span></div>
+      <div class="summary-row"><span>Заказчик:</span><span>${wizard.client} (${wizard.category})</span></div>
+      <div class="summary-row"><span>Конструкция:</span><span>${wizard.construct} — ${wizard.units} ед.</span></div>
+      ${cfg.hasMaterial ? `<div class="summary-row"><span>Материал / Размер:</span><span>${wizard.material} / ${wizard.size}</span></div>` : ''}
+      ${cfg.hasMachine ? `<div class="summary-row"><span>Оборудование:</span><span>${wizard.machine}</span></div>` : ''}
+      ${cfg.hasColor ? `<div class="summary-row"><span>Цвет / Производитель:</span><span>${wizard.color} / ${wizard.manufacturer}</span></div>` : ''}
+      ${cfg.hasCode ? `<div class="summary-row"><span>Код (4 цифры):</span><span>${wizard.code4 || '—'}</span></div>` : ''}
+      <div class="summary-row"><span>Переделка:</span><span>${wizard.isRemake}</span></div>
+      ${wizard.isRemake === 'Да' ? `
+        <div class="summary-row"><span>Ответственный отдел:</span><span>${wizard.respDept}</span></div>
+        <div class="summary-row"><span>Причина:</span><span>${wizard.reason}</span></div>
+      ` : ''}
+      <div class="grid-2" style="margin-top:16px;">
+        <button class="btn btn-secondary" onclick="wizard.step=3; renderWizard();">← Назад</button>
+        <button id="submitOrderBtn" class="btn btn-success" onclick="submitOrder()">Отправить в таблицу</button>
+      </div>
+    `;
+  }
+}
+
+
+
+function renderUsersList() {
+  const box = document.getElementById('usersList');
+  if (!box) return;
+  const entries = Object.entries(USERS).filter(([k]) => k !== 'admin_iddl');
+  box.innerHTML = entries.map(([loginKey, u]) => `
+    <div class="client-item">
+      <div>
+        <div><strong>${u.operatorName || 'Общий вход'}</strong> • <span style="color:var(--muted);">${loginKey}</span></div>
+        <div style="font-size:12px; color:var(--muted);">Пароль: <strong>${u.pass}</strong></div>
+      </div>
+      <span class="badge ok">Milling Center</span>
+    </div>
+  `).join('');
+}
+
+function saveOperatorAccount() {
+  const fullName = document.getElementById('uFullName').value.trim();
+  const login = document.getElementById('uLogin').value.trim().toLowerCase();
+  const pass = document.getElementById('uPass').value.trim();
+  if (!fullName || !login || !pass) {
+    showToast('Заполните ФИО, логин и пароль');
+    return;
+  }
+  USERS[login] = {
+    pass,
+    role: 'operator',
+    operatorName: fullName,
+    label: `Milling Center (Frezer / LSP / 3D-Print) • ${fullName}`
+  };
+  localStorage.setItem('iddl_users_v6', JSON.stringify(USERS));
+  if (!OPERATORS_LIST.includes(fullName)) {
+    OPERATORS_LIST.push(fullName);
+    localStorage.setItem('iddl_operators', JSON.stringify(OPERATORS_LIST));
+    fillStaticSelects();
+  }
+  document.getElementById('uFullName').value = '';
+  document.getElementById('uLogin').value = '';
+  document.getElementById('uPass').value = '';
+  renderUsersList();
+  showToast(`Доступ для «${fullName}» (${login}) сохранён`);
+}
+
+function resetDefaultAccounts() {
+  USERS = { ...DEFAULT_USERS };
+  localStorage.setItem('iddl_users_v6', JSON.stringify(USERS));
+  renderUsersList();
+  showToast('Стандартные логины и пароли восстановлены');
+}
+
+function addOperatorInline() {
+  const inp = document.getElementById('quickNewOp');
+  const name = (inp ? inp.value : '').trim();
+  if (!name) {
+    showToast('Введите ФИО нового сотрудника');
+    return;
+  }
+  if (!OPERATORS_LIST.includes(name)) {
+    OPERATORS_LIST.push(name);
+    localStorage.setItem('iddl_operators', JSON.stringify(OPERATORS_LIST));
+    fillStaticSelects();
+  }
+  wizard.operatorName = name;
+  renderWizard();
+  showToast(`Сотрудник «${name}» добавлен в список`);
+}
+
+function selectDept(d) {
+  wizard.dept = d;
+  renderWizard();
+}
+
+function nextFromStep0() {
+  const order = document.getElementById('wOrder').value.trim();
+  const date = document.getElementById('wDate').value;
+  const op = document.getElementById('wOperator').value.trim();
+  if (!order || !date || !op) {
+    showToast('Заполните номер наряда, дату и оператора');
+    return;
+  }
+  wizard.orderNum = order;
+  wizard.date = date;
+  wizard.operatorName = op;
+  wizard.step = 1;
+  renderWizard();
+}
+
+function onWizardClientChange() {
+  const name = document.getElementById('wClient').value;
+  const found = clients.find(c => c.name === name);
+  wizard.client = name;
+  wizard.category = found ? found.category : '';
+  document.getElementById('wCat').value = wizard.category;
+}
+
+function nextFromStep1() {
+  const clientName = document.getElementById('wClient').value;
+  const found = clients.find(c => c.name === clientName);
+  wizard.client = clientName;
+  wizard.category = found ? found.category : '';
+  wizard.construct = document.getElementById('wConstruct').value;
+  wizard.units = parseInt(document.getElementById('wUnits').value, 10) || 1;
+  wizard.step = 2;
+  renderWizard();
+}
+
+function nextFromStep2() {
+  const cfg = DEPT_CONFIG[wizard.dept];
+  if (cfg.hasMaterial) wizard.material = document.getElementById('wMat').value;
+  if (cfg.hasMachine) wizard.machine = document.getElementById('wMach').value;
+  if (cfg.hasSize) wizard.size = document.getElementById('wSize').value;
+  if (cfg.hasColor) wizard.color = document.getElementById('wColor').value;
+  if (cfg.hasManuf) wizard.manufacturer = document.getElementById('wManuf').value;
+  if (cfg.hasCode) wizard.code4 = document.getElementById('wCode4').value.trim();
+  wizard.step = 3;
+  renderWizard();
+}
+
+function nextFromStep3() {
+  if (wizard.isRemake === 'Да') {
+    wizard.respDept = document.getElementById('wRespDept').value;
+    wizard.reason = document.getElementById('wReason').value.trim();
+    if (!wizard.reason) {
+      showToast('Укажите причину переделки');
+      return;
+    }
+  } else {
+    wizard.respDept = '';
+    wizard.reason = '';
+  }
+  wizard.step = 4;
+  renderWizard();
+}
+
+function formatDateRu(iso) {
+  if (!iso || !iso.includes('-')) return iso;
+  const [y, m, d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+async function submitOrder() {
+  const btn = document.getElementById('submitOrderBtn');
+  btn.disabled = true;
+  btn.textContent = 'Отправка...';
+
+  const dateRu = formatDateRu(wizard.date);
+  let record = {};
+
+  if (wizard.dept === 'Frezer') {
+    record = {
+      'Наряд': wizard.orderNum,
+      'Категория': wizard.category,
+      'Оператор': wizard.operatorName,
+      'Дата': dateRu,
+      'Заказчик': wizard.client,
+      'Конструкция': wizard.construct,
+      'Материал': wizard.material,
+      'Оборудование': wizard.machine,
+      'Размер': wizard.size,
+      'Цвет': wizard.color,
+      'Ед': wizard.units,
+      'Код (4 цифры)': wizard.code4,
+      'Производитель': wizard.manufacturer,
+      'Переделка': wizard.isRemake,
+      'Ответственный отдел': wizard.respDept,
+      'Причина': wizard.reason
+    };
+  } else if (wizard.dept === 'LSP') {
+    record = {
+      'Наряд': wizard.orderNum,
+      'Категория': wizard.category,
+      'Оператор': wizard.operatorName,
+      'Дата': dateRu,
+      'Заказчик': wizard.client,
+      'Конструкция': wizard.construct,
+      'Ед': wizard.units,
+      'Переделка': wizard.isRemake,
+      'Ответственный отдел': wizard.respDept,
+      'Причина': wizard.reason
+    };
+  } else if (wizard.dept === '3D-Print') {
+    record = {
+      'Наряд': wizard.orderNum,
+      'Категория': wizard.category,
+      'Оператор': wizard.operatorName,
+      'Дата': dateRu,
+      'Заказчик': wizard.client,
+      'Конструкция': wizard.construct,
+      'Оборудование': wizard.machine,
+      'Ед': wizard.units,
+      'Цвет': wizard.color,
+      'Производитель': wizard.manufacturer,
+      'Переделка': wizard.isRemake,
+      'Ответственный отдел': wizard.respDept,
+      'Причина': wizard.reason
+    };
+  }
+
+  if (!scriptUrl) {
+    showToast('Сохранено локально (URL Apps Script ещё не подключён)');
+    resetWizard();
+    return;
+  }
+
+  try {
+    const res = await fetch(scriptUrl, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'addRecord', sheet: wizard.dept, record })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Ошибка скрипта');
+
+    if (wizard.isRemake === 'Да') {
+      await fetch(scriptUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'addCompensation',
+          data: {
+            'Направление': wizard.dept,
+            'Наряд': wizard.orderNum,
+            'Дата': dateRu,
+            'Заказчик': wizard.client,
+            'Оператор': wizard.operatorName,
+            'Конструкция': wizard.construct,
+            'Ед': wizard.units,
+            'Ответственный отдел': wizard.respDept,
+            'Причина': wizard.reason,
+            'Кто возмещает': '',
+            'ФИО / Комментарий': '',
+            'Сумма возмещения': '',
+            'Статус возмещения': 'На обсуждении'
+          }
+        })
+      });
+    }
+
+    showToast(`Наряд №${wizard.orderNum} записан в лист «${wizard.dept}»!`);
+    resetWizard();
+  } catch (err) {
+    showToast('Ошибка отправки: ' + err.message, 4500);
+    btn.disabled = false;
+    btn.textContent = 'Отправить в таблицу';
+  }
+}
+
+async function submitCompensation() {
+  if (!scriptUrl) {
+    showToast('Сначала подключите URL Apps Script во вкладке «Интеграция»');
+    return;
+  }
+  const payload = {
+    'Направление': document.getElementById('cDept').value,
+    'Наряд': document.getElementById('cOrder').value.trim(),
+    'Дата': formatDateRu(document.getElementById('cDate').value),
+    'Заказчик': document.getElementById('cClient').value,
+    'Оператор': document.getElementById('cOperator').value.trim(),
+    'Конструкция': document.getElementById('cConstruct').value.trim(),
+    'Ед': parseInt(document.getElementById('cUnits').value, 10) || 1,
+    'Ответственный отдел': document.getElementById('cRespDept').value,
+    'Причина': document.getElementById('cReason').value.trim(),
+    'Кто возмещает': document.getElementById('cWho').value,
+    'ФИО / Комментарий': document.getElementById('cComment').value.trim(),
+    'Сумма возмещения': Number(document.getElementById('cSum').value) || 0,
+    'Статус возмещения': document.getElementById('cStatus').value
+  };
+  try {
+    const res = await fetch(scriptUrl, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'addCompensation', data: payload })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    showToast('Запись добавлена в лист «Возмещение»');
+  } catch (err) {
+    showToast('Ошибка: ' + err.message);
+  }
+}
+
+function renderClientsList() {
+  const list = document.getElementById('clientsList');
+  list.innerHTML = clients.map(c => `
+    <div class="client-item">
+      <div><strong>${c.name}</strong></div>
+      <span class="badge">${c.category}</span>
+    </div>
+  `).join('');
+  updateClientDropdowns();
+}
+
+async function addClient() {
+  const name = document.getElementById('newClientName').value.trim();
+  const category = document.getElementById('newClientCat').value;
+  if (!name) {
+    showToast('Введите ФИО заказчика');
+    return;
+  }
+  clients.push({ name, category });
+  localStorage.setItem('iddl_clients', JSON.stringify(clients));
+  renderClientsList();
+  document.getElementById('newClientName').value = '';
+
+  if (scriptUrl) {
+    try {
+      const res = await fetch(scriptUrl, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'addClient', name, category })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      showToast(`Заказчик «${name}» добавлен в таблицу`);
+    } catch (err) {
+      showToast('Добавлено локально, но ошибка записи в таблицу: ' + err.message);
+    }
+  } else {
+    showToast('Заказчик добавлен локально');
+  }
+}
+
+async function syncFromSheet(silent = false) {
+  if (!scriptUrl) {
+    if (!silent) showToast('URL Apps Script не указан');
+    return;
+  }
+  try {
+    const res = await fetch(`${scriptUrl}?action=init`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Ошибка ответа скрипта');
+    if (Array.isArray(data.clients) && data.clients.length > 0) {
+      clients = data.clients;
+      localStorage.setItem('iddl_clients', JSON.stringify(clients));
+      renderClientsList();
+      if (wizard.step === 1) renderWizard();
+    }
+    document.getElementById('connDetails').textContent = `Связь активна. Загружено заказчиков из таблицы: ${clients.length}`;
+    if (!silent) showToast(`Синхронизировано! Заказчиков в списке: ${clients.length}`);
+  } catch (err) {
+    document.getElementById('connDetails').textContent = `Ошибка связи: ${err.message}`;
+    if (!silent) showToast('Ошибка синхронизации: ' + err.message, 4500);
+  }
+}
+
+function saveScriptUrl() {
+  const val = document.getElementById('scriptUrlInput').value.trim();
+  if (!val || !val.includes('script.google.com/macros/s/') || !val.endsWith('/exec')) {
+    showToast('Проверьте ссылку: она должна начинаться с https://script.google.com/macros/s/ и заканчиваться на /exec', 4500);
+    return;
+  }
+  scriptUrl = val;
+  localStorage.setItem('iddl_script_url', scriptUrl);
+  updateConnBadge();
+  syncFromSheet(false);
+}
+
+function testConnection() {
+  syncFromSheet(false);
+}
+
+updateConnBadge();
+</script>
+</body>
+</html>
