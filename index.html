@@ -483,7 +483,8 @@ const DEPT_CONFIG = {
 };
 
 let currentUser = null;
-let scriptUrl = localStorage.getItem('iddl_script_url') || '';
+const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwOqz0-KgaG6zGnSARLA7swIVpbRd5BmZnXmiQc4gJMibkpCTmT5Wth0HApUkKKLzpC/exec';
+let scriptUrl = localStorage.getItem('iddl_script_url') || DEFAULT_SCRIPT_URL;
 let clients = JSON.parse(localStorage.getItem('iddl_clients') || 'null') || [
   { name: 'Воловиков Олег', category: 'Фрезерный Центр' },
   { name: 'Марангоз Николай', category: 'Фрезерный Центр' },
