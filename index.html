@@ -920,57 +920,25 @@ async function submitOrder() {
   btn.textContent = 'Отправка...';
 
   const dateRu = formatDateRu(wizard.date);
-  let record = {};
-
-  if (wizard.dept === 'Frezer') {
-    record = {
-      'Наряд': wizard.orderNum,
-      'Категория': wizard.category,
-      'Оператор': wizard.operatorName,
-      'Дата': dateRu,
-      'Заказчик': wizard.client,
-      'Конструкция': wizard.construct,
-      'Материал': wizard.material,
-      'Оборудование': wizard.machine,
-      'Размер': wizard.size,
-      'Цвет': wizard.color,
-      'Ед': wizard.units,
-      'Код (4 цифры)': wizard.code4,
-      'Производитель': wizard.manufacturer,
-      'Переделка': wizard.isRemake,
-      'Ответственный отдел': wizard.respDept,
-      'Причина': wizard.reason
-    };
-  } else if (wizard.dept === 'LSP') {
-    record = {
-      'Наряд': wizard.orderNum,
-      'Категория': wizard.category,
-      'Оператор': wizard.operatorName,
-      'Дата': dateRu,
-      'Заказчик': wizard.client,
-      'Конструкция': wizard.construct,
-      'Ед': wizard.units,
-      'Переделка': wizard.isRemake,
-      'Ответственный отдел': wizard.respDept,
-      'Причина': wizard.reason
-    };
-  } else if (wizard.dept === '3D-Print') {
-    record = {
-      'Наряд': wizard.orderNum,
-      'Категория': wizard.category,
-      'Оператор': wizard.operatorName,
-      'Дата': dateRu,
-      'Заказчик': wizard.client,
-      'Конструкция': wizard.construct,
-      'Оборудование': wizard.machine,
-      'Ед': wizard.units,
-      'Цвет': wizard.color,
-      'Производитель': wizard.manufacturer,
-      'Переделка': wizard.isRemake,
-      'Ответственный отдел': wizard.respDept,
-      'Причина': wizard.reason
-    };
-  }
+  const orderPayload = {
+    sheetName: wizard.dept,
+    orderId: wizard.orderNum,
+    category: wizard.category,
+    operator: wizard.operatorName,
+    date: dateRu,
+    customer: wizard.client,
+    construction: wizard.construct,
+    material: wizard.material,
+    equipment: wizard.machine,
+    size: wizard.size,
+    color: wizard.color,
+    units: Number(wizard.units || 1),
+    code: wizard.code4,
+    manufacturer: wizard.manufacturer,
+    isRemake: wizard.isRemake === 'Да',
+    department: wizard.respDept,
+    reason: wizard.reason
+  };
 
   if (!scriptUrl) {
     showToast('Сохранено локально (URL Apps Script ещё не подключён)');
@@ -981,33 +949,12 @@ async function submitOrder() {
   try {
     const res = await fetch(scriptUrl, {
       method: 'POST',
-      body: JSON.stringify({ action: 'addRecord', sheet: wizard.dept, record })
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'addOrder', data: orderPayload })
     });
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error || 'Ошибка скрипта');
-
-    if (wizard.isRemake === 'Да') {
-      await fetch(scriptUrl, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'addCompensation',
-          data: {
-            'Направление': wizard.dept,
-            'Наряд': wizard.orderNum,
-            'Дата': dateRu,
-            'Заказчик': wizard.client,
-            'Оператор': wizard.operatorName,
-            'Конструкция': wizard.construct,
-            'Ед': wizard.units,
-            'Ответственный отдел': wizard.respDept,
-            'Причина': wizard.reason,
-            'Кто возмещает': '',
-            'ФИО / Комментарий': '',
-            'Сумма возмещения': '',
-            'Статус возмещения': 'На обсуждении'
-          }
-        })
-      });
+    if (data.status !== 'success') {
+      throw new Error(data.message || 'Ошибка скрипта');
     }
 
     showToast(`Наряд №${wizard.orderNum} записан в лист «${wizard.dept}»!`);
@@ -1024,28 +971,32 @@ async function submitCompensation() {
     showToast('Сначала подключите URL Apps Script во вкладке «Интеграция»');
     return;
   }
+  const commentVal = document.getElementById('cComment').value.trim();
+  const sumVal = Number(document.getElementById('cSum').value) || 0;
+  let whoVal = document.getElementById('cWho').value;
+  if (commentVal) whoVal += ` (${commentVal})`;
+  if (sumVal > 0) whoVal += ` — ${sumVal} ₽`;
+
   const payload = {
-    'Направление': document.getElementById('cDept').value,
-    'Наряд': document.getElementById('cOrder').value.trim(),
-    'Дата': formatDateRu(document.getElementById('cDate').value),
-    'Заказчик': document.getElementById('cClient').value,
-    'Оператор': document.getElementById('cOperator').value.trim(),
-    'Конструкция': document.getElementById('cConstruct').value.trim(),
-    'Ед': parseInt(document.getElementById('cUnits').value, 10) || 1,
-    'Ответственный отдел': document.getElementById('cRespDept').value,
-    'Причина': document.getElementById('cReason').value.trim(),
-    'Кто возмещает': document.getElementById('cWho').value,
-    'ФИО / Комментарий': document.getElementById('cComment').value.trim(),
-    'Сумма возмещения': Number(document.getElementById('cSum').value) || 0,
-    'Статус возмещения': document.getElementById('cStatus').value
+    direction: document.getElementById('cDept').value,
+    orderId: document.getElementById('cOrder').value.trim(),
+    date: formatDateRu(document.getElementById('cDate').value),
+    customer: document.getElementById('cClient').value,
+    construction: document.getElementById('cConstruct').value.trim(),
+    units: parseInt(document.getElementById('cUnits').value, 10) || 1,
+    department: document.getElementById('cRespDept').value,
+    reason: document.getElementById('cReason').value.trim(),
+    whoReimburses: whoVal,
+    status: document.getElementById('cStatus').value
   };
   try {
     const res = await fetch(scriptUrl, {
       method: 'POST',
-      body: JSON.stringify({ action: 'addCompensation', data: payload })
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'addReimbursement', data: payload })
     });
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error);
+    if (data.status !== 'success') throw new Error(data.message || 'Ошибка скрипта');
     showToast('Запись добавлена в лист «Возмещение»');
   } catch (err) {
     showToast('Ошибка: ' + err.message);
@@ -1074,22 +1025,7 @@ async function addClient() {
   localStorage.setItem('iddl_clients', JSON.stringify(clients));
   renderClientsList();
   document.getElementById('newClientName').value = '';
-
-  if (scriptUrl) {
-    try {
-      const res = await fetch(scriptUrl, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'addClient', name, category })
-      });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error);
-      showToast(`Заказчик «${name}» добавлен в таблицу`);
-    } catch (err) {
-      showToast('Добавлено локально, но ошибка записи в таблицу: ' + err.message);
-    }
-  } else {
-    showToast('Заказчик добавлен локально');
-  }
+  showToast(`Заказчик «${name}» добавлен в локальный список приложения`);
 }
 
 async function syncFromSheet(silent = false) {
@@ -1098,11 +1034,11 @@ async function syncFromSheet(silent = false) {
     return;
   }
   try {
-    const res = await fetch(`${scriptUrl}?action=init`);
+    const res = await fetch(`${scriptUrl}?action=getInitialData`);
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error || 'Ошибка ответа скрипта');
-    if (Array.isArray(data.clients) && data.clients.length > 0) {
-      clients = data.clients;
+    if (data.status !== 'success') throw new Error(data.message || 'Ошибка ответа скрипта');
+    if (Array.isArray(data.customers) && data.customers.length > 0) {
+      clients = data.customers;
       localStorage.setItem('iddl_clients', JSON.stringify(clients));
       renderClientsList();
       if (wizard.step === 1) renderWizard();
